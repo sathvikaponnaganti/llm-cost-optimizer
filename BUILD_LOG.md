@@ -1,0 +1,16 @@
+## Day 1 — 2026-12-15
+**Hours worked:** 0
+**Shipped today:** Nothing; read the brief.
+**Learned:** ...
+**Stuck on:** ...
+**Tomorrow:** Set up the project and repo.
+
+## Day 2 — 2026-12-16
+**Hours worked:** X
+**Shipped today:** Next.js + TypeScript + Tailwind scaffold, GitHub repo, green CI, OpenAI and Anthropic pricing sources.
+**Learned:** ...
+**Stuck on:** ...
+**Tomorrow:** ...
+
+## Assumptions
+- Live text chats count as customer conversations; I'll note the format in each entry.
