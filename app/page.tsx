@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { MODELS, getModel } from "@/lib/models";
-import { monthlyCostWithLevers } from "@/lib/levers";
-import { topOptions, type Quality } from "@/lib/recommend";
+import { MODELS } from "@/lib/models";
+import { analyzeLine } from "@/lib/analyze";
+import type { Quality } from "@/lib/recommend";
 
 type FormState = {
   modelId: string;
@@ -90,26 +90,18 @@ function Calculator() {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  const current = getModel(form.modelId);
-  const base = {
-    requestsPerMonth: form.requestsPerMonth,
-    inputTokens: form.inputTokens,
-    outputTokens: form.outputTokens,
-  };
-  const currentCost = monthlyCostWithLevers(
-    { ...base, cachedPrefixShare: 0, batchShare: 0 },
-    current,
-  );
-  const options = topOptions(
+  const analysis = analyzeLine(
     {
-      ...base,
+      requestsPerMonth: form.requestsPerMonth,
+      inputTokens: form.inputTokens,
+      outputTokens: form.outputTokens,
       cachedPrefixShare: clampPercent(form.cachedPercent) / 100,
       batchShare: clampPercent(form.batchPercent) / 100,
     },
+    form.modelId,
     form.quality,
   );
-  const best = options[0];
-  const monthlySavings = Math.max(0, currentCost - best.monthlyCost);
+  const { currentCost, optimisedCost, monthlySavings, options, recommendation } = analysis;
 
   let message: string;
   if (monthlySavings < 50) {
@@ -169,10 +161,15 @@ function Calculator() {
         <p className="text-sm">Current monthly spend</p>
         <p className="text-3xl font-bold">{usd.format(currentCost)}</p>
         <p className="mt-4 text-sm">Optimised monthly spend</p>
-        <p className="text-3xl font-bold">{usd.format(best.monthlyCost)}</p>
+        <p className="text-3xl font-bold">{usd.format(optimisedCost)}</p>
         <p className="mt-4 text-sm">Annual savings</p>
         <p className="text-3xl font-bold">{usd.format(monthlySavings * 12)}</p>
         <p className="mt-4">{message}</p>
+        <p className="mt-2 font-medium">
+          {recommendation.switching
+            ? `Recommended: switch to ${recommendation.model.name}.`
+            : `Recommended: stay on ${recommendation.model.name} and use caching and batch where you can.`}
+        </p>
 
         <h2 className="mt-6 font-semibold">Top options</h2>
         <ul className="mt-2 list-disc pl-5">
