@@ -1,69 +1,201 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { MODELS, getModel } from "@/lib/models";
+import { monthlyCostWithLevers } from "@/lib/levers";
+import { topOptions, type Quality } from "@/lib/recommend";
+
+type FormState = {
+  modelId: string;
+  requestsPerMonth: number;
+  inputTokens: number;
+  outputTokens: number;
+  quality: Quality;
+  cachedPercent: number;
+  batchPercent: number;
+};
+
+const STORAGE_KEY = "llm-cost-optimizer:form";
+
+const DEFAULTS: FormState = {
+  modelId: "openai-astra",
+  requestsPerMonth: 40000,
+  inputTokens: 2000,
+  outputTokens: 400,
+  quality: "good_enough",
+  cachedPercent: 60,
+  batchPercent: 0,
+};
+
+const QUALITY_LABELS: Record<Quality, string> = {
+  frontier: "Must stay frontier",
+  good_enough: "Good enough is fine",
+  cheapest: "Cheapest that works",
+};
+
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+const clampPercent = (n: number) => Math.min(100, Math.max(0, n));
+
+function loadSaved(): FormState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULTS;
+    const merged = { ...DEFAULTS, ...(JSON.parse(raw) as Partial<FormState>) };
+    return MODELS.some((m) => m.id === merged.modelId) ? merged : DEFAULTS;
+  } catch {
+    return DEFAULTS;
+  }
+}
+
+function NumberField(props: {
+  id: string;
+  label: string;
+  value: number;
+  onChange: (n: number) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={props.id} className="text-sm font-medium">
+        {props.label}
+      </label>
+      <input
+        id={props.id}
+        type="number"
+        min={0}
+        value={props.value}
+        onChange={(e) => props.onChange(Number(e.target.value) || 0)}
+        className="rounded border border-gray-400 bg-white px-3 py-2 text-black"
+      />
+    </div>
+  );
+}
+
+function Calculator() {
+  const [form, setForm] = useState<FormState>(loadSaved);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(form));
+    } catch {
+      // storage can be blocked; the form still works without saving
+    }
+  }, [form]);
+
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  const current = getModel(form.modelId);
+  const base = {
+    requestsPerMonth: form.requestsPerMonth,
+    inputTokens: form.inputTokens,
+    outputTokens: form.outputTokens,
+  };
+  const currentCost = monthlyCostWithLevers(
+    { ...base, cachedPrefixShare: 0, batchShare: 0 },
+    current,
+  );
+  const options = topOptions(
+    {
+      ...base,
+      cachedPrefixShare: clampPercent(form.cachedPercent) / 100,
+      batchShare: clampPercent(form.batchPercent) / 100,
+    },
+    form.quality,
+  );
+  const best = options[0];
+  const monthlySavings = Math.max(0, currentCost - best.monthlyCost);
+
+  let message: string;
+  if (monthlySavings < 50) {
+    message =
+      "Your setup looks efficient already, so we won't invent savings. Want a heads-up when prices drop for your stack?";
+  } else if (monthlySavings > 1000) {
+    message = `You could save about ${usd.format(monthlySavings)} a month. At this size, Meterline can help you capture even more of it.`;
+  } else {
+    message = `You could save about ${usd.format(monthlySavings)} a month.`;
+  }
+
+  return (
+    <div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="model" className="text-sm font-medium">
+            Current model
+          </label>
+          <select
+            id="model"
+            value={form.modelId}
+            onChange={(e) => update("modelId", e.target.value)}
+            className="rounded border border-gray-400 bg-white px-3 py-2 text-black"
+          >
+            {MODELS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name} ({m.provider})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="quality" className="text-sm font-medium">
+            Quality requirement
+          </label>
+          <select
+            id="quality"
+            value={form.quality}
+            onChange={(e) => update("quality", e.target.value as Quality)}
+            className="rounded border border-gray-400 bg-white px-3 py-2 text-black"
+          >
+            {(Object.keys(QUALITY_LABELS) as Quality[]).map((q) => (
+              <option key={q} value={q}>
+                {QUALITY_LABELS[q]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <NumberField id="requests" label="Requests per month" value={form.requestsPerMonth} onChange={(n) => update("requestsPerMonth", n)} />
+        <NumberField id="input" label="Avg input tokens per request" value={form.inputTokens} onChange={(n) => update("inputTokens", n)} />
+        <NumberField id="output" label="Avg output tokens per request" value={form.outputTokens} onChange={(n) => update("outputTokens", n)} />
+        <NumberField id="cached" label="% of input that is a repeated prefix" value={form.cachedPercent} onChange={(n) => update("cachedPercent", n)} />
+        <NumberField id="batch" label="% of requests that can wait 24 hours" value={form.batchPercent} onChange={(n) => update("batchPercent", n)} />
+      </div>
+
+      <section aria-live="polite" className="mt-8 rounded-lg border border-gray-400 p-6">
+        <p className="text-sm">Current monthly spend</p>
+        <p className="text-3xl font-bold">{usd.format(currentCost)}</p>
+        <p className="mt-4 text-sm">Optimised monthly spend</p>
+        <p className="text-3xl font-bold">{usd.format(best.monthlyCost)}</p>
+        <p className="mt-4 text-sm">Annual savings</p>
+        <p className="text-3xl font-bold">{usd.format(monthlySavings * 12)}</p>
+        <p className="mt-4">{message}</p>
+
+        <h2 className="mt-6 font-semibold">Top options</h2>
+        <ul className="mt-2 list-disc pl-5">
+          {options.map((o) => (
+            <li key={o.model.id}>
+              {o.model.name} ({o.model.tier}): {usd.format(o.monthlyCost)} per month
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+const subscribe = () => () => {};
 
 export default function Home() {
+  // Render the form only in the browser so saved values load without a mismatch.
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="mx-auto max-w-3xl p-6">
+      <h1 className="mb-6 text-3xl font-bold">LLM Cost Optimizer</h1>
+      {mounted ? <Calculator /> : <p>Loading…</p>}
+    </main>
   );
 }
