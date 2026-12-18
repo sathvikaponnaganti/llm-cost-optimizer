@@ -49,4 +49,10 @@ describe("parseIntake", () => {
       expect(result.lines[0].inferred).toContain("modelId");
     }
   });
+
+  it("removes the field names 'inferred' and 'label' from the inferred list", () => {
+    const result = parseIntake(wrap({ ...line, inferred: ["inputTokens", "inferred", "label"] }));
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.lines[0].inferred).toEqual(["inputTokens"]);
+  });
 });

@@ -53,10 +53,14 @@ export function parseIntake(raw: string): IntakeResult {
     return { ok: false, reason: "The AI reply did not match the expected format." };
   }
   const known = new Set(MODELS.map((m) => m.id));
-  const lines = parsed.data.lines.map((line) =>
-    line.modelId !== null && !known.has(line.modelId)
-      ? { ...line, modelId: null, inferred: [...new Set([...line.inferred, "modelId"])] }
-      : line,
-  );
+    const lines = parsed.data.lines.map((line) => {
+    const inferred = [...new Set(line.inferred)].filter(
+      (f) => f !== "inferred" && f !== "label",
+    );
+    if (line.modelId !== null && !known.has(line.modelId)) {
+      return { ...line, modelId: null, inferred: [...new Set([...inferred, "modelId"])] };
+    }
+    return { ...line, inferred };
+  });
   return { ok: true, lines };
 }
