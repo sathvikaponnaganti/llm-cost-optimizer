@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { callGemini } from "@/lib/gemini";
 import { buildSystemPrompt } from "@/lib/intake-prompt";
 import { parseIntake } from "@/lib/intake-schema";
+import { checkLimits } from "@/lib/limits";
+import { createRedisStore } from "@/lib/redis-store";
 
 const MAX_CHARS = 1500;
 const FALLBACK = "AI intake is unavailable right now. Please fill in the form manually.";
@@ -24,11 +26,23 @@ export async function POST(request: Request) {
     );
   }
 
+  // Rate limit and daily cap are checked BEFORE any money is spent.
+  // If the counter service fails, we refuse to call the AI (fail closed).
+  try {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const limit = await checkLimits(createRedisStore(), ip);
+    if (!limit.allowed) {
+      return NextResponse.json({ ok: false, reason: limit.reason }, { status: 429 });
+    }
+  } catch (error) {
+    console.error("limit check failed:", error instanceof Error ? error.message : error);
+    return NextResponse.json({ ok: false, reason: FALLBACK });
+  }
+
   try {
     const raw = await callGemini(buildSystemPrompt(), description);
     return NextResponse.json(parseIntake(raw));
-    } catch (error) {
-    // Timeout, missing key, API error: the manual form still works.
+  } catch (error) {
     console.error("intake failed:", error instanceof Error ? error.message : error);
     return NextResponse.json({ ok: false, reason: FALLBACK });
   }
