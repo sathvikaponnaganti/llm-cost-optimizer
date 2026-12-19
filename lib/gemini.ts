@@ -29,7 +29,10 @@ export async function callGemini(system: string, user: string): Promise<string> 
         signal: controller.signal,
       },
     );
-    if (!res.ok) throw new Error(`Gemini returned ${res.status}`);
+        if (!res.ok) {
+      const detail = (await res.text()).slice(0, 200);
+      throw new Error(`Gemini returned ${res.status}: ${detail}`);
+    }
     const data = (await res.json()) as GeminiReply;
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
     if (!text) throw new Error("Empty reply");
