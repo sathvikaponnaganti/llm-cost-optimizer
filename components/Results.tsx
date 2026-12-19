@@ -33,6 +33,15 @@ export function Results({ result }: { result: Done }) {
 
       <LeverChart levers={result.levers} />
 
+      <aside className="mt-6 rounded border border-gray-400 p-4 text-sm">
+        <p className="font-semibold">One more way to protect your bill: usage caps</p>
+        <p className="mt-1">
+          Engineers who spend thousands a month on LLM APIs often reach for rate limits first when a bill
+          jumps: a cap per user or per API key, plus a hard monthly budget. Caps do not lower the price per
+          token, so they are not counted in the savings above. They stop surprise bills.
+        </p>
+      </aside>
+
       <h2 className="mt-6 text-lg font-semibold">Line by line</h2>
       <ul className="mt-2 flex flex-col gap-4">
         {result.lines.map(({ line, analysis, breakdown }) => {
