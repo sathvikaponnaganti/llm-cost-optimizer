@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { MODELS, getModel } from "@/lib/models";
+import { MODELS } from "@/lib/models";
 import type { Quality } from "@/lib/recommend";
 import type { IntakeLine } from "@/lib/intake-schema";
 import {
@@ -10,6 +10,7 @@ import {
   type FormLine,
   type TaskType,
 } from "@/lib/workload";
+import { Results } from "@/components/Results";
 
 type SavedState = { lines: FormLine[]; showResults: boolean };
 
@@ -32,12 +33,6 @@ const TASK_LABELS: Record<TaskType, string> = {
   rag: "RAG / Q&A",
   agentic: "Agentic / multi-step",
 };
-
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
 
 function newLine(): FormLine {
   return {
@@ -237,18 +232,6 @@ function Calculator() {
 
   const result = showResults ? analyzeWorkload(lines) : null;
 
-  let message = "";
-  if (result && result.ok) {
-    if (result.monthlySavings < 50) {
-      message =
-        "Your setup looks efficient already, so we will not invent savings. Want a heads-up when prices drop for your stack?";
-    } else if (result.monthlySavings > 1000) {
-      message = `You could save about ${usd.format(result.monthlySavings)} a month. At this size, Meterline can help you capture even more of it.`;
-    } else {
-      message = `You could save about ${usd.format(result.monthlySavings)} a month.`;
-    }
-  }
-
   return (
     <div>
       <section className="rounded-lg border border-gray-400 p-4">
@@ -411,47 +394,7 @@ function Calculator() {
         </p>
       )}
 
-      {result && result.ok && (
-        <section aria-live="polite" className="mt-8 rounded-lg border border-gray-400 p-6">
-          <p className="text-sm">Current monthly spend</p>
-          <p className="text-3xl font-bold">{usd.format(result.currentCost)}</p>
-          <p className="mt-4 text-sm">Optimised monthly spend</p>
-          <p className="text-3xl font-bold">{usd.format(result.optimisedCost)}</p>
-          <p className="mt-4 text-sm">Annual savings</p>
-          <p className="text-3xl font-bold">{usd.format(result.monthlySavings * 12)}</p>
-          <p className="mt-4">{message}</p>
-
-          <h2 className="mt-6 text-lg font-semibold">Line by line</h2>
-          <ul className="mt-2 flex flex-col gap-4">
-            {result.lines.map(({ line, analysis }) => {
-              const current = getModel(line.modelId);
-              const rec = analysis.recommendation;
-              const reason =
-                analysis.monthlySavings < 1
-                  ? "No cheaper model meets your quality requirement, and this line is already efficient."
-                  : rec.switching
-                    ? `Switching to ${rec.model.name} cuts this line from ${usd.format(analysis.currentCost)} to ${usd.format(analysis.optimisedCost)} and still meets your quality requirement.`
-                    : `Staying on ${current.name} with caching and batch cuts this line from ${usd.format(analysis.currentCost)} to ${usd.format(analysis.optimisedCost)}.`;
-              return (
-                <li key={line.id} className="rounded border border-gray-400 p-4">
-                  <p className="font-semibold">
-                    {line.label}: {current.name}, {usd.format(analysis.currentCost)} per month
-                  </p>
-                  <p className="mt-1">{reason}</p>
-                  <p className="mt-2 text-sm font-medium">Cheapest allowed models</p>
-                  <ul className="list-disc pl-5 text-sm">
-                    {analysis.options.map((o) => (
-                      <li key={o.model.id}>
-                        {o.model.name} ({o.model.tier}): {usd.format(o.monthlyCost)} per month
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      {result && result.ok && <Results result={result} />}
     </div>
   );
 }
