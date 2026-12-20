@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { monthlyCostWithLevers } from "./levers";
+import { MODELS } from "./models";
 import { topOptions } from "./recommend";
 
 const line = {
@@ -11,8 +13,8 @@ const line = {
 
 describe("topOptions", () => {
   it("never recommends a model below the quality requirement", () => {
-    const options = topOptions(line, "frontier");
-    expect(options.every((o) => o.model.tier === "flagship")).toBe(true);
+    expect(topOptions(line, "frontier").every((o) => o.model.qualityTier === 1)).toBe(true);
+    expect(topOptions(line, "good_enough").every((o) => o.model.qualityTier <= 2)).toBe(true);
   });
 
   it("returns at most 3 options, cheapest first", () => {
@@ -23,7 +25,8 @@ describe("topOptions", () => {
     }
   });
 
-  it("can pick a small model when the user only wants the cheapest that works", () => {
-    expect(topOptions(line, "cheapest")[0].model.tier).toBe("small");
+  it("offers the cheapest model overall when the user only wants the cheapest that works", () => {
+    const cheapest = Math.min(...MODELS.map((m) => monthlyCostWithLevers(line, m)));
+    expect(topOptions(line, "cheapest")[0].monthlyCost).toBeCloseTo(cheapest);
   });
 });

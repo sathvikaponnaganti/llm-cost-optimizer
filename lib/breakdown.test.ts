@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { leverBreakdown } from "./breakdown";
 import { monthlyCostWithLevers } from "./levers";
-import { getModel } from "./models";
+import { MODELS, getModel } from "./models";
 
 const line = {
   requestsPerMonth: 40000,
@@ -42,8 +42,11 @@ describe("leverBreakdown", () => {
     expect(committed).toBeCloseTo(beforeDiscount * 0.2);
   });
 
-  it("finds no downgrade or routing savings for an already cheapest setup", () => {
-    const b = leverBreakdown(line, "openai-luna", "cheapest", "chat");
+  it("finds no downgrade or routing savings when already on the cheapest model", () => {
+    const cheapest = [...MODELS].sort(
+      (a, b) => monthlyCostWithLevers(line, a) - monthlyCostWithLevers(line, b),
+    )[0];
+    const b = leverBreakdown(line, cheapest.id, "cheapest", "chat");
     expect(b.steps.find((s) => s.lever === "downgrade")!.savings).toBe(0);
     expect(b.steps.find((s) => s.lever === "routing")!.savings).toBe(0);
   });
