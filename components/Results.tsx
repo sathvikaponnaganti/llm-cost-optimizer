@@ -23,7 +23,7 @@ export function Results({ result, shareLines }: { result: Done; shareLines?: For
   }
 
   return (
-    <section aria-live="polite" className="mt-8 rounded-lg border border-gray-400 p-6">
+    <section id="results" aria-live="polite" className="mt-8 scroll-mt-4 rounded-lg border border-gray-400 p-6">
       <p className="text-sm">Current monthly spend</p>
       <p className="text-3xl font-bold">{usd.format(result.currentCost)}</p>
       <p className="mt-4 text-sm">Optimised monthly spend</p>
