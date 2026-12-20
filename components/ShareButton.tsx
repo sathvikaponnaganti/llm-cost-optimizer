@@ -65,17 +65,27 @@ export function ShareButton({ lines }: { lines: FormLine[] }) {
           {status === "saving" ? "Saving..." : "Save and get a shareable link"}
         </button>
       )}
-      {status === "done" && (
+            {status === "done" && (
         <div>
           <p className="text-sm font-medium">Your public report link</p>
-          <p className="mt-1 break-all">
-            <a href={link} className="underline">
-              {link}
+          <p className="mt-1 break-all text-sm">{link}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded bg-black px-3 py-1 text-sm text-white"
+            >
+              Open report
             </a>
-          </p>
-          <button type="button" onClick={copy} className="mt-2 rounded border border-gray-400 px-3 py-1 text-sm">
-            Copy link
-          </button>
+            <button
+              type="button"
+              onClick={copy}
+              className="rounded border border-gray-400 px-3 py-1 text-sm"
+            >
+              Copy link
+            </button>
+          </div>
         </div>
       )}
       {note && (

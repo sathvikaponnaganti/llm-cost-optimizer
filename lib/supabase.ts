@@ -27,7 +27,10 @@ export async function insertReport(row: Omit<ReportRow, "created_at">): Promise<
     body: JSON.stringify(row),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`Supabase insert failed: ${res.status}`);
+    if (!res.ok) {
+    const detail = (await res.text()).slice(0, 300);
+    throw new Error(`Supabase insert failed: ${res.status}: ${detail}`);
+  }
 }
 
 // The id must already be checked with isReportId before calling this.
