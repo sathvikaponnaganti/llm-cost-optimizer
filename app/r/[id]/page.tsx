@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Results } from "@/components/Results";
 import { isReportId } from "@/lib/report-id";
 import { publicLinesSchema, toFormLines } from "@/lib/report-schema";
+import { siteUrl } from "@/lib/site";
 import { fetchReport } from "@/lib/supabase";
 import { analyzeWorkload } from "@/lib/workload";
 
@@ -34,10 +35,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const data = await load(id);
   if (!data) return { title: "Report not found | LLM Cost Optimizer" };
-  const yearly = usd.format(Number(data.row.monthly_savings) * 12);
+
+  const monthly = Number(data.row.monthly_savings);
+  const title =
+    monthly < 50
+      ? "An already efficient LLM setup | LLM Cost Optimizer"
+      : `Potential savings of ${usd.format(monthly * 12)} a year on LLM costs`;
+  const description =
+    "A shared LLM cost report: which cheaper models, caching and batch levers could cut an API bill.";
+  const image = `${siteUrl()}/api/og/${id}`;
+
   return {
-    title: `Potential savings of ${yearly} a year on LLM costs`,
-    description: "A shared LLM cost report: which cheaper models, caching and batch levers could cut an API bill.",
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
