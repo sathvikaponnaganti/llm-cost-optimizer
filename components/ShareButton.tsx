@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import type { FormLine } from "@/lib/workload";
+import { LeadForm } from "./LeadForm";
 
 type Status = "idle" | "saving" | "done" | "error";
 
-export function ShareButton({ lines }: { lines: FormLine[] }) {
+export function ShareButton({ lines, monthlySavings }: { lines: FormLine[]; monthlySavings: number }) {
   const [status, setStatus] = useState<Status>("idle");
+  const [reportId, setReportId] = useState("");
   const [link, setLink] = useState("");
   const [note, setNote] = useState("");
 
@@ -32,6 +34,7 @@ export function ShareButton({ lines }: { lines: FormLine[] }) {
       });
       const data = (await res.json()) as { ok: boolean; id?: string; reason?: string };
       if (data.ok && data.id) {
+        setReportId(data.id);
         setLink(`${window.location.origin}/r/${data.id}`);
         setStatus("done");
       } else {
@@ -65,7 +68,7 @@ export function ShareButton({ lines }: { lines: FormLine[] }) {
           {status === "saving" ? "Saving..." : "Save and get a shareable link"}
         </button>
       )}
-            {status === "done" && (
+      {status === "done" && (
         <div>
           <p className="text-sm font-medium">Your public report link</p>
           <p className="mt-1 break-all text-sm">{link}</p>
@@ -78,14 +81,11 @@ export function ShareButton({ lines }: { lines: FormLine[] }) {
             >
               Open report
             </a>
-            <button
-              type="button"
-              onClick={copy}
-              className="rounded border border-gray-400 px-3 py-1 text-sm"
-            >
+            <button type="button" onClick={copy} className="rounded border border-gray-400 px-3 py-1 text-sm">
               Copy link
             </button>
           </div>
+          <LeadForm reportId={reportId} monthlySavings={monthlySavings} />
         </div>
       )}
       {note && (
