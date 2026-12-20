@@ -32,7 +32,7 @@ export function Results({ result, shareLines }: { result: Done; shareLines?: For
       <p className="text-3xl font-bold">{usd.format(result.monthlySavings * 12)}</p>
       <p className="mt-4">{message}</p>
 
-      {shareLines && <ShareButton lines={shareLines} />}
+      {shareLines && <ShareButton key={JSON.stringify(shareLines)} lines={shareLines} />}
 
       <LeverChart levers={result.levers} />
 
