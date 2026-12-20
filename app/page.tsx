@@ -379,13 +379,15 @@ function Calculator() {
             Add another workload line
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => setState((prev) => ({ ...prev, showResults: true }))}
-          className="rounded bg-black px-4 py-2 text-white"
-        >
-          Calculate savings
-        </button>
+        {!showResults && (
+          <button
+            type="button"
+            onClick={() => setState((prev) => ({ ...prev, showResults: true }))}
+            className="rounded bg-black px-4 py-2 text-white"
+          >
+            Calculate savings
+          </button>
+        )}
       </div>
 
       {result && !result.ok && (
