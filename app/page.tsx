@@ -393,8 +393,7 @@ function Calculator() {
           Choose a current model for: {result.missingModel.join(", ")}
         </p>
       )}
-
-      {result && result.ok && <Results result={result} />}
+      {result && result.ok && <Results result={result} shareLines={lines} />}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { getModel } from "@/lib/models";
-import type { WorkloadResult } from "@/lib/workload";
+import type { FormLine, WorkloadResult } from "@/lib/workload";
 import { LeverChart } from "./LeverChart";
+import { ShareButton } from "./ShareButton";
 
 type Done = Extract<WorkloadResult, { ok: true }>;
 
@@ -10,7 +11,7 @@ const usd = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
-export function Results({ result }: { result: Done }) {
+export function Results({ result, shareLines }: { result: Done; shareLines?: FormLine[] }) {
   let message: string;
   if (result.monthlySavings < 50) {
     message =
@@ -30,6 +31,8 @@ export function Results({ result }: { result: Done }) {
       <p className="mt-4 text-sm">Annual savings</p>
       <p className="text-3xl font-bold">{usd.format(result.monthlySavings * 12)}</p>
       <p className="mt-4">{message}</p>
+
+      {shareLines && <ShareButton lines={shareLines} />}
 
       <LeverChart levers={result.levers} />
 
