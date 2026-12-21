@@ -14,7 +14,7 @@ import { Results } from "@/components/Results";
 
 type SavedState = { lines: FormLine[]; showResults: boolean };
 
-const STORAGE_KEY = "llm-cost-optimizer:v2";
+const STORAGE_KEY = "llm-cost-optimizer:v3";
 const MAX_LINES = 5;
 const MAX_DESCRIPTION = 1500;
 const AI_DOWN = "AI intake is unavailable right now. Please fill in the form manually.";
@@ -67,7 +67,7 @@ const DEFAULT_STATE: SavedState = {
       inferred: [],
     },
   ],
-  showResults: true,
+  showResults: false,
 };
 
 function looksValid(l: unknown): l is FormLine {
