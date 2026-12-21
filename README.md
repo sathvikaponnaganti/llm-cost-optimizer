@@ -2,9 +2,9 @@
 
 A free web app that turns a description of your LLM usage into an instant cost breakdown: what you spend today, which cheaper models would meet your quality needs, which pricing levers (caching, batch, routing) you are missing, and your monthly and annual savings. It is for engineers and founders who picked one model at launch and never revisited it, and it is a lead-generation asset for Meterline (a fictional company created for this assignment).
 
-**Live site:** https://llm-cost-optimizer-chi.vercel.app/
+**Live site**: https://llm-cost-optimizer-chi.vercel.app/
 
-**Demo video:** ADD-YOUR-VIDEO-LINK-HERE
+**Demo video**:https://www.youtube.com/watch?v=8mt0pVtQz0c
 
 ## Screenshots
 
@@ -15,8 +15,8 @@ A free web app that turns a description of your LLM usage into an instant cost b
 
 ## What it does
 
-- **Plain-English intake.** Describe your workload in your own words. An LLM turns it into structured lines. You review and edit every value (guessed ones are marked) before anything is calculated. If the AI fails, the manual form still works.
-- **Cost engine.** Deterministic TypeScript, no AI. For each line: current monthly cost, model downgrade, prompt caching, batch pricing, routing a share of easy requests to a small model, and an assumed flat 20% Meterline committed-capacity discount. Levers are applied in a fixed order so nothing is double counted.
+- **Plain-English intake**. Describe your workload in your own words. An LLM turns it into structured lines. You review and edit every value (guessed ones are marked) before anything is calculated. If the AI fails, the manual form still works.
+- **Cost engine**. Deterministic TypeScript, no AI. For each line: current monthly cost, model downgrade, prompt caching, batch pricing, routing a share of easy requests to a small model, and an assumed flat 20% Meterline committed-capacity discount. Levers are applied in a fixed order so nothing is double counted.
 - **Results page.** Headline numbers, a per-line breakdown with the top three options, a lever chart, and honest messages: under $50 a month it says the setup is already efficient, over $1,000 it mentions Meterline.
 - **Shareable reports.** Each saved report gets a public read-only URL with a share preview image. Names, emails and companies are never part of it.
 - **Lead capture.** Email (with optional company, role and spend band) is stored in Supabase and a link is emailed through Resend.
