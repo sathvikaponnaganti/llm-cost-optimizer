@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { FormLine } from "@/lib/workload";
-import { LeadForm } from "./LeadForm";
+import dynamic from "next/dynamic";
+
+const LeadForm = dynamic(() => import("./LeadForm").then((m) => m.LeadForm));
 
 type Status = "idle" | "saving" | "done" | "error";
 
