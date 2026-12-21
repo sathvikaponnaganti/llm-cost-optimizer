@@ -443,16 +443,146 @@ function Calculator() {
   );
 }
 
+
 export default function Home() {
+  const [showCalculator, setShowCalculator] = useState(false);
+
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <p className="text-sm font-semibold">LLM Cost Optimizer</p>
-      <h1 className="mt-1 text-3xl font-bold">See how much your LLM bill could shrink.</h1>
-      <p className="mb-6 mt-2">
-        Describe your LLM usage in plain English and get an instant breakdown of cheaper models, caching and
-        batch savings. Free, no login.
-      </p>
-      <Calculator />
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Header */}
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <a href="#" className="text-2xl font-bold tracking-tight text-blue-700">
+            Meterline<span className="text-slate-900">.</span>
+          </a>
+          <button
+  type="button"
+  onClick={() => {
+    setShowCalculator(true);
+    setTimeout(() => {
+      document.getElementById("calculator")?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
+  }}
+  className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+>
+  Open calculator →
+</button>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="bg-slate-950 px-6 py-16 text-white sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-blue-400">
+            Intelligent LLM cost optimization
+          </p>
+          <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
+            Stop overpaying for your AI.
+            <span className="text-blue-400"> Start optimizing.</span>
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+            Analyze your LLM workload, discover cost-saving opportunities
+            and find more efficient models without compromising your
+            quality requirements.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+  type="button"
+  onClick={() => {
+    setShowCalculator(true);
+    setTimeout(() => {
+      document.getElementById("calculator")?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
+  }}
+  className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-500"
+>
+  Calculate my savings →
+</button>
+            <a
+              href="#features"
+              className="rounded-lg border border-slate-600 px-6 py-3 font-semibold text-white hover:bg-slate-800"
+            >
+              Explore features
+            </a>
+          </div>
+          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-slate-300">
+            <span>✓ Free to use</span>
+            <span>✓ No login required</span>
+            <span>✓ Data-driven recommendations</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="mx-auto max-w-6xl px-6 py-14">
+        <div className="mb-8 text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-blue-700">
+            What Meterline does
+          </p>
+          <h2 className="mt-2 text-3xl font-bold">
+            Smarter ways to reduce LLM costs
+          </h2>
+          <p className="mt-3 text-slate-600">
+            Understand your spending and identify practical optimization opportunities.
+          </p>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-4 text-3xl">⚡</div>
+            <h3 className="text-lg font-bold">Model optimization</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Find lower-cost models that meet your workload quality requirements.
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-4 text-3xl">📊</div>
+            <h3 className="text-lg font-bold">Cost breakdown</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Understand current spending, optimized costs and potential savings.
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="mb-4 text-3xl">🎯</div>
+            <h3 className="text-lg font-bold">Smart optimization levers</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Explore caching, batch processing, routing and committed capacity.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Calculator */}
+      {showCalculator && (
+      <section id="calculator" className="border-y border-slate-200 bg-white px-4 py-14 sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-8 text-center">
+            <p className="text-sm font-semibold uppercase tracking-widest text-blue-700">
+              Try Meterline
+            </p>
+            <h2 className="mt-2 text-3xl font-bold">
+              Calculate your LLM savings
+            </h2>
+            <p className="mt-3 text-slate-600">
+              Describe your workload or enter the details manually to get started.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-7">
+            <Calculator />
+          </div>
+                </div>
+      </section>
+)}
+      {/* Footer */}
+
+      {/* Footer */}
+      <footer className="bg-slate-950 px-6 py-7 text-center text-sm text-slate-400">
+        <p className="font-semibold text-white">Meterline</p>
+        <p className="mt-2">
+          Make every AI token count.
+        </p>
+        <p className="mt-3">© 2026 Meterline. LLM Cost Optimizer.</p>
+      </footer>
     </main>
   );
 }
