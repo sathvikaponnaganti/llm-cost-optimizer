@@ -32,7 +32,7 @@ Source: https://ai.google.dev/gemini-api/docs/pricing  **[VERIFY: my copy of thi
 
 Some Gemini prices change on a date. The engine needs an effective date per price.
 
-- Gemini 4 Argon (flagship, `gemini-4-argon`): from 2026-12-01 input $4.00 / output $20.00 (was $2.00 / $10.00 through 2026-11-30) — context cache read $0.20 (implicit caching only, no cache write fee) — Batch $2.00 / $10.00 — checked 2026-12-16
+- Gemini 4 Carbon (flagship, `gemini-4-carbon`): from 2026-12-01 input $4.00 / output $20.00 (was $2.00 / $10.00 through 2026-11-30) — cache read $0.20 [VERIFY] — Batch $2.00 / $10.00 [VERIFY] — checked 2026-12-21
 - Gemini 3.8 Flash (mid-tier, `gemini-3.8-flash`): through 2026-12-31 input $0.75 / output $3.75, from 2027-01-01 input $1.50 / output $7.50 — cache read $0.075 (then $0.15) plus storage $0.50 per 1M tokens per hour (then $1.00) — Batch $0.375 / $1.875 (then $0.75 / $3.75) — checked 2026-12-16
 - Gemini 3.5 Flash-Lite (smallest, `gemini-3.5-flash-lite`): input $0.30 / output $2.50 — cache read $0.03 plus storage $1.00 per 1M tokens per hour — Batch $0.15 / $1.25 — checked 2026-12-16
 - Batch API gives a 50% cost reduction on the paid tier (page states this).
