@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { MODELS } from "@/lib/models";
 import type { Quality } from "@/lib/recommend";
 import type { IntakeLine } from "@/lib/intake-schema";
@@ -50,22 +50,25 @@ function newLine(): FormLine {
   };
 }
 
-function defaultState(): SavedState {
-  return {
-    lines: [
-      {
-        ...newLine(),
-        label: "Support bot",
-        modelId: "openai-astra",
-        requestsPerMonth: 40000,
-        inputTokens: 2000,
-        outputTokens: 400,
-        cachedPercent: 60,
-      },
-    ],
-    showResults: true,
-  };
-}
+// The same on the server and in the browser, so the first paint needs no JavaScript to decide it.
+const DEFAULT_STATE: SavedState = {
+  lines: [
+    {
+      id: "line-1",
+      label: "Support bot",
+      modelId: "openai-astra",
+      requestsPerMonth: 40000,
+      inputTokens: 2000,
+      outputTokens: 400,
+      taskType: "chat",
+      quality: "good_enough",
+      cachedPercent: 60,
+      batchPercent: 0,
+      inferred: [],
+    },
+  ],
+  showResults: true,
+};
 
 function looksValid(l: unknown): l is FormLine {
   if (typeof l !== "object" || l === null) return false;
@@ -85,10 +88,44 @@ function looksValid(l: unknown): l is FormLine {
   );
 }
 
-function loadSaved(): SavedState {
+// Saved form values live outside React. The server renders the default form (fast first paint),
+// and the browser swaps in the saved values right after loading.
+const listeners = new Set<() => void>();
+let memory: string | null = null;
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot(): string | null {
+  if (memory !== null) return memory;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getServerSnapshot(): string | null {
+  return null;
+}
+
+function writeState(next: SavedState) {
+  memory = JSON.stringify(next);
+  try {
+    window.localStorage.setItem(STORAGE_KEY, memory);
+  } catch {
+    // storage can be blocked; the form still works without saving
+  }
+  listeners.forEach((l) => l());
+}
+
+function parseState(raw: string | null): SavedState {
+  if (!raw) return DEFAULT_STATE;
+  try {
     const parsed = JSON.parse(raw) as Partial<SavedState>;
     if (
       !Array.isArray(parsed.lines) ||
@@ -96,11 +133,11 @@ function loadSaved(): SavedState {
       parsed.lines.length > MAX_LINES ||
       !parsed.lines.every(looksValid)
     ) {
-      return defaultState();
+      return DEFAULT_STATE;
     }
     return { lines: parsed.lines, showResults: parsed.showResults === true };
   } catch {
-    return defaultState();
+    return DEFAULT_STATE;
   }
 }
 
@@ -165,19 +202,16 @@ function SelectField(props: {
 }
 
 function Calculator() {
-  const [state, setState] = useState<SavedState>(loadSaved);
+  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const state = useMemo(() => parseState(raw), [raw]);
   const [description, setDescription] = useState("");
   const [intakeMessage, setIntakeMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const { lines, showResults } = state;
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // storage can be blocked; the form still works without saving
-    }
-  }, [state]);
+  function setState(update: (prev: SavedState) => SavedState) {
+    writeState(update(parseState(getSnapshot())));
+  }
 
   function updateLine<K extends keyof FormLine>(id: string, key: K, value: FormLine[K]) {
     setState((prev) => ({
@@ -202,6 +236,14 @@ function Calculator() {
     );
   }
 
+  function calculate() {
+    setState((prev) => ({ ...prev, showResults: true }));
+    setTimeout(
+      () => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }),
+      50,
+    );
+  }
+
   async function fillFromDescription() {
     setLoading(true);
     setIntakeMessage(null);
@@ -213,7 +255,7 @@ function Calculator() {
       });
       const data = (await res.json()) as { ok: boolean; reason?: string; lines?: IntakeLine[] };
       if (data.ok && data.lines && data.lines.length > 0) {
-        setState({
+        writeState({
           lines: data.lines.map((l) => fromIntake(l, crypto.randomUUID())),
           showResults: false,
         });
@@ -382,7 +424,7 @@ function Calculator() {
         {!showResults && (
           <button
             type="button"
-            onClick={() => setState((prev) => ({ ...prev, showResults: true }))}
+            onClick={calculate}
             className="rounded bg-black px-4 py-2 text-white"
           >
             Calculate savings
@@ -391,24 +433,26 @@ function Calculator() {
       </div>
 
       {result && !result.ok && (
-        <p role="alert" className="mt-6 rounded border border-gray-400 p-4">
+        <p id="results" role="alert" className="mt-6 scroll-mt-4 rounded border border-gray-400 p-4">
           Choose a current model for: {result.missingModel.join(", ")}
         </p>
       )}
+
       {result && result.ok && <Results result={result} shareLines={lines} />}
     </div>
   );
 }
 
-const subscribe = () => () => {};
-
 export default function Home() {
-  // Render the form only in the browser so saved values load without a mismatch.
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <h1 className="mb-6 text-3xl font-bold">LLM Cost Optimizer</h1>
-      {mounted ? <Calculator /> : <p>Loading...</p>}
+      <p className="text-sm font-semibold">LLM Cost Optimizer</p>
+      <h1 className="mt-1 text-3xl font-bold">See how much your LLM bill could shrink.</h1>
+      <p className="mb-6 mt-2">
+        Describe your LLM usage in plain English and get an instant breakdown of cheaper models, caching and
+        batch savings. Free, no login.
+      </p>
+      <Calculator />
     </main>
   );
 }
