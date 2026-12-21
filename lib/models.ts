@@ -105,7 +105,7 @@ export const MODELS: ModelInfo[] = [
   // Groq, open-weight models (VERIFY ALL: prices come from third-party sites).
   // Caching and batch are not assumed, because I could not confirm them on an official page.
   {
-    id: "groq-gpt-oss-120b", provider: "groq", name: "GPT-OSS 120B on Groq", tier: "flagship", qualityTier: 2,
+    id: "groq-gpt-oss-120b", provider: "groq", name: "GPT-OSS 120B on Groq", tier: "flagship", qualityTier: 3,
     inputPerMillion: 0.15, outputPerMillion: 0.6, cacheReadPerMillion: 0.15,
     cacheWritePerMillion: 0.15, batchMultiplier: 1, sourceUrl: GROQ_URL, checkedOn: CHECKED,
   },
