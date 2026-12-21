@@ -119,3 +119,4 @@ With row level security on and no public policies, only the server (using the se
 - **One quality tier per model for every task type.** The engine does not yet vary tiers by task type. Cache write fees and long-context surcharges are not modelled.
 - **Email delivery.** Without a verified sending domain, Resend only delivers to the account owner's address. The lead is still stored, and the visitor is told when the email could not be sent.
 - **Tests cover the engine, validation, limits and report/lead logic.** The API routes and pages were checked by hand. CI runs lint, type-check and tests, not `next build`.
+- **Lighthouse (mobile, deployed site, Chrome DevTools on a laptop, 2026-12-21):** three runs gave Performance 76, 99 and 98 (the first run came right after a cold load), with Accessibility 100, Best Practices 100 and SEO 100 on every run.
