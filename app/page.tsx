@@ -553,7 +553,6 @@ export default function Home() {
       </section>
 
       {/* Calculator */}
-      {showCalculator && (
       <section id="calculator" className="border-y border-slate-200 bg-white px-4 py-14 sm:px-6">
         <div className="mx-auto max-w-5xl">
           <div className="mb-8 text-center">
@@ -572,7 +571,7 @@ export default function Home() {
           </div>
                 </div>
       </section>
-)}
+
       {/* Footer */}
 
       {/* Footer */}
