@@ -2,7 +2,7 @@
 
 A free web app that turns a description of your LLM usage into an instant cost breakdown: what you spend today, which cheaper models would meet your quality needs, which pricing levers (caching, batch, routing) you are missing, and your monthly and annual savings. It is for engineers and founders who picked one model at launch and never revisited it, and it is a lead-generation asset for Meterline (a fictional company created for this assignment).
 
-**Live site**: https://llm-cost-optimizer-chi.vercel.app/
+**Live site**: https://llm-cost-optimizer-ndqck4gmf-sathvikaponnaganti6300-5086.vercel.app
 
 **Demo video**:https://www.youtube.com/watch?v=8mt0pVtQz0c
 
